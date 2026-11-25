@@ -64,6 +64,8 @@ Created with assistance from AI and **Google AI Studio**.
 
 This application executes root commands to modify kernel power-supply sysfs nodes (`/sys/class/power_supply/battery/batt_slate_mode`). Root utilities are provided as-is and used entirely at your own risk.
 
-## License
+## Copyright
 
-Licensed under the **MIT License**.
+Copyright (c) 2026 msk-sys. All Rights Reserved.
+
+The source code for **Slatify** is made publicly available for transparency—allowing users to inspect its root commands and minimal permissions—and for personal review only. Official APK releases may be downloaded for personal use, but you may not modify, redistribute, rebrand, or publish derivative works without explicit permission from the author.
