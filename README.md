@@ -1,6 +1,6 @@
 # Slatify
 
-A minimal, zero-bloat root utility for supported Samsung Galaxy devices (`com.msksys.slatify`) that uses `batt_slate_mode` to pause charging and cycle between custom Min/Max battery thresholds.
+A minimal, zero-bloat root utility for supported Samsung Galaxy devices that uses `batt_slate_mode` to pause charging and cycle between custom Min/Max battery thresholds.
 
 ## Features
 
