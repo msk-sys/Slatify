@@ -16,11 +16,11 @@ A minimal, zero-bloat root utility for supported Samsung Galaxy devices that use
 
 Slatify is built for rooted Samsung Galaxy devices equipped with Maxim power management hardware (such as the **MAX77705 / MAX77720 PMIC**) and Samsung's `sec_battery` kernel driver, which rely on `batt_slate_mode` (`0`/`1`) to cut off battery charging at the kernel level.
 
-### Compatible Device Families
-Works on rooted Samsung devices running **One UI** or **AOSP custom ROMs** (crDroid, LineageOS, Evolution X, etc.) that expose `/sys/class/power_supply/battery/batt_slate_mode`:
-* **Galaxy S Series:** Galaxy S8, S9, S10, S20, S21, S22, S23 series (Exynos & Snapdragon)
-* **Galaxy Note Series:** Galaxy Note 8, Note 9, Note 10, Note 20 series
-* **Galaxy A & Tab Series:** Supported Galaxy A-series and Galaxy Tab models sharing the `sec_battery` driver
+- **Confirmed Working:** Samsung Galaxy S10e
+- **Target Devices:** Rooted Samsung Galaxy devices—particularly One UI models that do not include native bypass charging support (as well as AOSP custom ROMs like crDroid, LineageOS, Evolution X, etc.)—equipped with Maxim PMIC charging subsystems (`MAX77705 / MAX77720`) that expose `/sys/class/power_supply/battery/batt_slate_mode`. *(Untested on other models—please verify the sysfs node below first.)*
+  * **Galaxy S Series:** Galaxy S8, S9, S10, S20, S21, S22, S23 series (Exynos & Snapdragon)
+  * **Galaxy Note Series:** Galaxy Note 8, Note 9, Note 10, Note 20 series
+  * **Galaxy A & Tab Series:** Supported Galaxy A-series and Galaxy Tab models sharing the `sec_battery` driver
 
 ### Verify Your Device
 Run this in a root terminal (`su`) or ADB shell:
@@ -62,7 +62,7 @@ Created with assistance from AI and **Google AI Studio**.
 
 ## Disclaimer
 
-This application executes root commands to modify kernel power-supply sysfs nodes (`/sys/class/power_supply/battery/batt_slate_mode`). Root utilities are provided as-is and used entirely at your own risk.
+**Slatify** uses root (`su`) privileges to modify kernel-level power-supply settings (`/sys/class/power_supply/battery/batt_slate_mode`) and is provided **"as is"**, without warranty of any kind. You use this software entirely at your own risk—the author is not responsible for any hardware damage, battery wear, data loss, or warranty issues resulting from its use. Rooting your device may void your manufacturer warranty and permanently trip Samsung Knox.
 
 ## Copyright
 
