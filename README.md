@@ -18,9 +18,9 @@ Slatify is built for rooted Samsung Galaxy devices equipped with Maxim power man
 
 - **Confirmed Working:** Samsung Galaxy S10e
 - **Target Devices:** Rooted Samsung Galaxy devices—particularly One UI models that do not include native bypass charging support (as well as AOSP custom ROMs like crDroid, LineageOS, Evolution X, etc.)—equipped with Maxim PMIC charging subsystems (`MAX77705 / MAX77720`) that expose `/sys/class/power_supply/battery/batt_slate_mode`. *(Untested on other models—please verify the sysfs node below first.)*
-  * **Galaxy S Series:** Galaxy S8, S9, S10, S20, S21, S22, S23 series (Exynos & Snapdragon)
+  * **Galaxy S Series:** Galaxy S8, S9, S10, S20, S21 series (Exynos & Snapdragon)
   * **Galaxy Note Series:** Galaxy Note 8, Note 9, Note 10, Note 20 series
-  * **Galaxy A & Tab Series:** Supported Galaxy A-series and Galaxy Tab models sharing the `sec_battery` driver
+  * **Galaxy A & Tab Series:** Galaxy A-series and Galaxy Tab models using the same Maxim PMIC hardware that do not include native bypass charging support in Game Booster
 
 ### Verify Your Device
 Run this in a root terminal (`su`) or ADB shell:
