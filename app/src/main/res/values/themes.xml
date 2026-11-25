@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.Slatify" parent="android:Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">#DDD2C0</item>
+    </style>
+</resources>

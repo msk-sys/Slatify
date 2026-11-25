@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">Slatify</string>
+    <string name="settings_content_desc">Charge threshold settings</string>
+    <string name="power_toggle_on">ON</string>
+    <string name="power_toggle_off">OFF</string>
+    <string name="power_toggle_cd_on">Turn Slatify off</string>
+    <string name="power_toggle_cd_off">Turn Slatify on</string>
+    <string name="root_banner_message">Please allow root access to use this app. Slatify will not work without root.</string>
+    <string name="root_retry">Retry</string>
+    <string name="root_checking">Checking root access…</string>
+    <string name="root_required_toast">Root access required. Open Slatify to allow root.</string>
+    <string name="status_charging">Charging</string>
+    <string name="status_not_charging">Not charging</string>
+    <string name="status_full">Full</string>
+    <string name="limits_sheet_title">Charge Cycle Limits</string>
+    <string name="limits_sheet_subtitle">Maintains at least a 20% gap between minimum and maximum thresholds.</string>
+    <string name="min_limit_label">Minimum Limit (Resume Charging)</string>
+    <string name="max_limit_label">Maximum Limit (Pause Charging)</string>
+    <string name="done_button">Done</string>
+    <string name="notification_channel_name">Slatify Monitor</string>
+    <string name="notification_channel_desc">Monitors battery capacity every 15 seconds for Slate Mode charge cycling.</string>
+    <string name="notification_title">Slatify Active</string>
+    <string name="notification_text_paused">Not charging • %1$d%% (cycle %2$d%%–%3$d%%)</string>
+    <string name="notification_text_charging">Charging to %1$d%% • %2$d%%</string>
+    <string name="notification_text_full">Full • %1$d%% (cycle %2$d%%–%3$d%%)</string>
+    <string name="widget_description">1x1 toggle button for Slatify</string>
+</resources>

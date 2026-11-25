@@ -1,0 +1,6 @@
+{
+  "name": "Slatify",
+  "description": "Ultra-lean kernel-level Slate Mode and battery charge cycling utility for rooted Android devices.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
