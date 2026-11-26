@@ -62,8 +62,8 @@ Created with assistance from AI and **Google AI Studio**.
 
 **Slatify** uses root (`su`) privileges to modify kernel-level power-supply settings (`/sys/class/power_supply/battery/batt_slate_mode`) and is provided **"as is"**, without warranty of any kind. You use this software entirely at your own risk—the author is not responsible for any hardware damage, battery wear, data loss, or warranty issues resulting from its use. Rooting your device may void your manufacturer warranty and permanently trip Samsung Knox.
 
-## Copyright
+## Copyright & License
 
-Copyright (c) 2026 msk-sys. All Rights Reserved.
+Copyright (c) 2026 msk-sys.
 
-The source code for **Slatify** is made publicly available for transparency—allowing users to inspect its root commands and minimal permissions—and for personal review only. Official APK releases may be downloaded for personal use, but you may not modify, redistribute, rebrand, or publish derivative works without explicit permission from the author.
+The source code for **Slatify** is made publicly available for transparency—allowing users to inspect its root commands and minimal permissions. This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)**—see the [`LICENSE`](LICENSE) file for the full terms.
