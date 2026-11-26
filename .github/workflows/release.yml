@@ -58,7 +58,7 @@ jobs:
           echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
 
       - name: Upload APK workflow artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
-          name: ${{ steps.package.outputs.apk_name }}
           path: ${{ steps.package.outputs.apk_name }}
+          archive: false
