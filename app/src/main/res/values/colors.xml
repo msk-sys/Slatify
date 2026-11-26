@@ -7,9 +7,9 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="widget_bg_off_fill">#4DFFFFFF</color>
-    <color name="widget_bg_off_stroke">#33000000</color>
-    <color name="widget_content_off">#FF1C1B1F</color>
+    <color name="widget_bg_off_fill">#4D121212</color>
+    <color name="widget_bg_off_stroke">#33FFFFFF</color>
+    <color name="widget_content_off">#FFFFFFFF</color>
     <color name="widget_bg_on_fill">#8000A846</color>
     <color name="widget_bg_on_stroke">#66FFFFFF</color>
     <color name="widget_content_on">#FFFFFFFF</color>
