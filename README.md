@@ -54,10 +54,6 @@ If the file exists, your device is compatible with Slatify.
 - **SDK Targets:** `minSdk 24` · `targetSdk 36` · `applicationId "com.msksys.slatify"`
 - **Permissions (`AndroidManifest.xml`):** Strictly minimal—only `android.permission.FOREGROUND_SERVICE` and `android.permission.FOREGROUND_SERVICE_SPECIAL_USE` (no storage, network, location, or app-usage permissions).
 
-## Acknowledgments
-
-Created with assistance from AI and **Google AI Studio**.
-
 ## Disclaimer
 
 **Slatify** uses root (`su`) privileges to modify kernel-level power-supply settings (`/sys/class/power_supply/battery/batt_slate_mode`) and is provided **"as is"**, without warranty of any kind. You use this software entirely at your own risk—the author is not responsible for any hardware damage, battery wear, data loss, or warranty issues resulting from its use. Rooting your device may void your manufacturer warranty and permanently trip Samsung Knox.

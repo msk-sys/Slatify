@@ -83,7 +83,9 @@ class SlatifyWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
 
-            val contentColor = if (isActive) 0xFFFFFFFF.toInt() else 0xFF231F1A.toInt()
+            val contentColor = context.getColor(
+                if (isActive) R.color.widget_content_on else R.color.widget_content_off,
+            )
             val views = RemoteViews(context.packageName, R.layout.widget_slatify).apply {
                 setInt(
                     R.id.widget_root,
