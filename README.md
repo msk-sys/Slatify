@@ -10,7 +10,7 @@ A minimal, zero-bloat root utility for supported Samsung Galaxy devices that use
 - **Live Battery Telemetry:** Displays real-time battery percentage, battery temperature (`°C`), active threshold range, and clear status (`Full` at `100%`, `Charging`, or `Not charging`).
 - **Quick Settings Tile:** Android `TileService` reflecting `ON` / `OFF` state directly from the notification shade without opening the app.
 - **1x1 Home Screen Widget:** Compact `1x1` `AppWidget` toggle displaying **Slatify** and `ON` / `OFF` state right on your launcher.
-- **Root Access Verification:** Checks `su -c id` (`uid=0`) on launch and provides an inline **Retry** banner if root has not yet been granted in Magisk or KernelSU.
+- **Root Access Verification:** Checks `su -c id` (`uid=0`) on launch and provides an inline **Retry** banner if root has not yet been granted in your root manager.
 
 ## 📱 Device Compatibility
 
@@ -40,10 +40,8 @@ If the file exists, your device is compatible with Slatify.
 ## Setup & Usage
 
 1. **Install the APK:** Install Slatify (`com.msksys.slatify`, Android 7.0 / API 24+).
-2. **Grant Root Access:**
-   - **KernelSU:** Open KernelSU Manager → **Superuser** tab → enable root access for **Slatify**.
-   - **Magisk:** Open Slatify (or tap **Retry** on the root banner) and tap **Grant** on the Magisk superuser prompt.
-3. **Set Battery Usage to Unrestricted:** Open Android **Settings → Apps → Slatify → Battery** and select **Unrestricted** so the 15-second foreground cycling service is not throttled by OEM battery optimization.
+2. **Grant Root Access:** Grant superuser access to **Slatify** in your root manager (KernelSU, Magisk, APatch, etc.).
+3. **Set Battery Usage to Unrestricted:** Set **Slatify**'s battery usage to **Unrestricted** in Android settings so the 15-second foreground cycling service is not throttled by OEM battery optimization.
 4. **Configure Thresholds (Optional):** Tap the tune/slider icon in the top-right corner of Slatify to adjust your **Minimum Limit** (`20%–80%`) and **Maximum Limit** (`50%–100%`).
 5. **Add Quick Controls (Optional):**
    - Pull down the notification shade and edit your Quick Settings tiles to add **Slatify**.
