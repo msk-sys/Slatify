@@ -53,13 +53,12 @@ If the file exists, your device is compatible with Slatify.
 - **System & Persistence:** `Service` (`foregroundServiceType="specialUse"`), `TileService`, `AppWidgetProvider`, `SharedPreferences`, `ProcessBuilder("su", "-c", ...)` on `Dispatchers.IO`
 - **SDK Targets:** `minSdk 24` · `targetSdk 36` · `applicationId "com.msksys.slatify"`
 - **Permissions (`AndroidManifest.xml`):** Strictly minimal—only `android.permission.FOREGROUND_SERVICE` and `android.permission.FOREGROUND_SERVICE_SPECIAL_USE` (no storage, network, location, or app-usage permissions).
+- **Development Tooling:** Designed, directed, and tested by the author, with assistance from AI and **Google AI Studio** as productivity tools to accelerate development and implementation.
 
 ## Disclaimer
 
 **Slatify** uses root (`su`) privileges to modify kernel-level power-supply settings (`/sys/class/power_supply/battery/batt_slate_mode`) and is provided **"as is"**, without warranty of any kind. You use this software entirely at your own risk—the author is not responsible for any hardware damage, battery wear, data loss, or warranty issues resulting from its use. Rooting your device may void your manufacturer warranty and permanently trip Samsung Knox.
 
-## Copyright & License
-
-Copyright (c) 2026 msk-sys.
+## License
 
 The source code for **Slatify** is made publicly available for transparency—allowing users to inspect its root commands and minimal permissions. This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)**—see the [`LICENSE`](LICENSE) file for the full terms.
