@@ -2,6 +2,14 @@
 
 A minimal, zero-bloat root utility for supported Samsung Galaxy devices that uses `batt_slate_mode` to pause charging and cycle between custom Min/Max battery thresholds.
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/slatify_off.png" width="240" alt="Slatify OFF — Charging active" />
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/screenshots/slatify_on.png" width="240" alt="Slatify ON — Charging paused" />
+</p>
+
 ## Features
 
 - **Single Synchronized Toggle:** One master `ON` / `OFF` switch kept in sync across the main app, Quick Settings tile, and home screen widget via `SharedPreferences`.
