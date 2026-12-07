@@ -39,14 +39,14 @@ ls -l /sys/class/power_supply/battery/batt_slate_mode /sys/class/power_supply/ba
 
 ## How It Works
 
-### Slate Mode (`batt_slate_mode`, Default)
+### Slate Mode (Default)
 1. **Turning Slatify ON** resets any prior `batt_full_capacity` value to `100` (if writable), writes `1` to `batt_slate_mode` to pause charging, and starts the background monitor.
 2. **Every 15 seconds**, Slatify checks battery capacity against your configured range (`20%–99%`, default `60%–80%`, minimum `20%` gap):
    - At or below the minimum limit, Slatify writes `0` to `batt_slate_mode` so charging resumes.
    - At or above the maximum limit, Slatify writes `1` back to `batt_slate_mode` to pause charging.
    - While paused, Slatify re-checks `batt_slate_mode` and restores `1` if the kernel resets it to `0`—including `1` second after charger plug-in.
 
-### Cap Mode (`batt_full_capacity`, Emulated Bypass Power Delivery)
+### Cap Mode (Emulated Bypass Power Delivery)
 1. **When Cap Mode is enabled**, Slatify keeps `batt_slate_mode` at `0` and writes your target limit (`20%–99%`, default `80%`) to `batt_full_capacity`.
 2. The kernel charges normally up to that ceiling, then cuts off battery charge current so external USB power feeds the device directly, and re-applies the cap `1` second after charger plug-in.
 
