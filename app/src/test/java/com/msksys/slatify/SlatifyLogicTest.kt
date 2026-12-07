@@ -35,7 +35,7 @@ class SlatifyLogicTest {
     }
 
     @Test
-    fun `resolves Full, Charging, and Not charging accurately for Slate and Cap Mode`() {
+    fun `resolves Full, Bypass Active, Charging, and Not charging accurately for Slate and Cap Mode`() {
         val fullOnState = SlatifyState(
             isActive = true,
             isSlatePaused = true,
@@ -56,6 +56,20 @@ class SlatifyLogicTest {
         assertEquals(
             SlatifyController.SlatifyStatus.NOT_CHARGING,
             SlatifyController.resolveStatusType(slatePausedKernelUnplugged),
+        )
+
+        val slateModeAtSamePercentDoesNotShowBypass = SlatifyState(
+            isActive = true,
+            isCapMode = false,
+            isSlatePaused = true,
+            capLimit = 80,
+            isPlugged = true,
+            batteryPercent = 80,
+            batteryStatus = BatteryManager.BATTERY_STATUS_NOT_CHARGING,
+        )
+        assertEquals(
+            SlatifyController.SlatifyStatus.NOT_CHARGING,
+            SlatifyController.resolveStatusType(slateModeAtSamePercentDoesNotShowBypass),
         )
 
         val slateKernelResetCharging = SlatifyState(
@@ -84,15 +98,29 @@ class SlatifyLogicTest {
         val capModeClimbing = SlatifyState(
             isActive = true,
             isCapMode = true,
-            capLimit = 80,
+            capLimit = 50,
             isSlatePaused = false,
             isPlugged = true,
-            batteryPercent = 55,
+            batteryPercent = 49,
             batteryStatus = BatteryManager.BATTERY_STATUS_CHARGING,
         )
         assertEquals(
             SlatifyController.SlatifyStatus.CHARGING,
             SlatifyController.resolveStatusType(capModeClimbing),
+        )
+
+        val capModeSettledBelowPaused = SlatifyState(
+            isActive = true,
+            isCapMode = true,
+            capLimit = 50,
+            isSlatePaused = false,
+            isPlugged = true,
+            batteryPercent = 49,
+            batteryStatus = BatteryManager.BATTERY_STATUS_NOT_CHARGING,
+        )
+        assertEquals(
+            SlatifyController.SlatifyStatus.BYPASS_ACTIVE,
+            SlatifyController.resolveStatusType(capModeSettledBelowPaused),
         )
 
         val capModeHoldingAtCeiling = SlatifyState(
@@ -105,8 +133,22 @@ class SlatifyLogicTest {
             batteryStatus = BatteryManager.BATTERY_STATUS_NOT_CHARGING,
         )
         assertEquals(
-            SlatifyController.SlatifyStatus.NOT_CHARGING,
+            SlatifyController.SlatifyStatus.BYPASS_ACTIVE,
             SlatifyController.resolveStatusType(capModeHoldingAtCeiling),
+        )
+
+        val capModeAtCeilingOsReportsCharging = SlatifyState(
+            isActive = true,
+            isCapMode = true,
+            capLimit = 80,
+            isSlatePaused = false,
+            isPlugged = true,
+            batteryPercent = 80,
+            batteryStatus = BatteryManager.BATTERY_STATUS_CHARGING,
+        )
+        assertEquals(
+            SlatifyController.SlatifyStatus.BYPASS_ACTIVE,
+            SlatifyController.resolveStatusType(capModeAtCeilingOsReportsCharging),
         )
 
         val capModeKernelReportsFullUnder100 = SlatifyState(
@@ -119,8 +161,22 @@ class SlatifyLogicTest {
             batteryStatus = BatteryManager.BATTERY_STATUS_FULL,
         )
         assertEquals(
-            SlatifyController.SlatifyStatus.NOT_CHARGING,
+            SlatifyController.SlatifyStatus.BYPASS_ACTIVE,
             SlatifyController.resolveStatusType(capModeKernelReportsFullUnder100),
+        )
+
+        val capModeUnpluggedAtCap = SlatifyState(
+            isActive = true,
+            isCapMode = true,
+            capLimit = 80,
+            isSlatePaused = false,
+            isPlugged = false,
+            batteryPercent = 80,
+            batteryStatus = BatteryManager.BATTERY_STATUS_DISCHARGING,
+        )
+        assertEquals(
+            SlatifyController.SlatifyStatus.NOT_CHARGING,
+            SlatifyController.resolveStatusType(capModeUnpluggedAtCap),
         )
 
         val offUnplugged = SlatifyState(

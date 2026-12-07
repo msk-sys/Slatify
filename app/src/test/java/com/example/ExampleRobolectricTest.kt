@@ -75,6 +75,16 @@ class ExampleRobolectricTest {
         )
         assertEquals("Charging", SlatifyController.resolveStatusText(context, cyclingChargingState))
 
+        val capBypassState = SlatifyState(
+            isActive = true,
+            isCapMode = true,
+            capLimit = 50,
+            isPlugged = true,
+            batteryPercent = 50,
+            batteryStatus = BatteryManager.BATTERY_STATUS_NOT_CHARGING,
+        )
+        assertEquals("Bypass Active", SlatifyController.resolveStatusText(context, capBypassState))
+
         val offChargingState = SlatifyState(
             isActive = false,
             isSlatePaused = false,

@@ -16,7 +16,7 @@ A minimal, zero-bloat root utility for supported Samsung Galaxy devices to manag
 - **Slate Mode (Min/Max Cycling):** Automatically pauses and resumes charging between your configured minimum and maximum battery limits.
 - **Cap Mode (Emulated Bypass Power Delivery):** Optional mode for supported kernels that emulates Samsung's *Pause USB Power Delivery*—charging normally up to your target limit before letting USB power sustain the device directly to reduce heat and battery wear while plugged in.
 - **Plug-In Re-Enforcement:** Re-applies your active charging mode right after plugging in a charger so kernel USB-attach routines do not override it.
-- **Live Battery Telemetry:** Displays real-time battery percentage, temperature (`°C`), active mode badge, and live charging status (`Full`, `Charging`, or `Not charging`).
+- **Live Battery Telemetry:** Displays real-time battery percentage, temperature (`°C`), active mode badge, and live status (`Full`, `Charging`, `Not charging`, or `Bypass Active` in Cap Mode).
 - **Quick Settings Tile & 1x1 Home Widget:** Toggle Slatify directly from the notification shade or a translucent `1x1` launcher widget.
 
 ## 📱 Device Compatibility
@@ -67,6 +67,8 @@ Turning Slatify **OFF** immediately writes `0` to `batt_slate_mode`, resets `bat
 
 - **Avoid Conflicts:** Do **not** use Slatify alongside other root battery-control modules or apps (tested and verified with **[Samsung Direct Power](https://github.com/qsardor/samsung-direct-power)**). In tests, even when SDP is toggled off, active root daemons can overwrite charging controls and cause charging to flicker on and off—disable or remove conflicting modules and reboot first.
 - **Verify Charging Behavior:** To confirm kernel cutoffs work properly with your device and charger, check live current (`mA` / watts) using a battery monitor such as **AccuBattery** (tested and verified). When charging is paused in Slate Mode or held at your Cap Mode limit, battery charge current should drop near `0 mA` instead of continuously charging the cell.
+- **Cap Mode Status & Normal 1% Drop:** While climbing toward your set cap, Slatify shows **Charging**; once the limit is reached while plugged in, it switches to **Bypass Active**. After cutoff, Samsung's charging driver uses a built-in recharge margin before topping up again—so settling `1%` lower (e.g., `50%` → `49%`) and staying steady there is normal, and Slatify does not force micro-charging cycles back up to the cap.
+- **System "Charging" Indicator During Bypass:** Even while Cap Mode is actively bypass charging (similar to Samsung's *Pause USB Power Delivery*), Android's status bar or lockscreen may still display a charging icon or **Charging** label because external USB power remains connected to run the device directly.
 
 ## Tech Stack & Permissions
 

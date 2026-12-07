@@ -138,17 +138,34 @@ class SlatifyService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
+        val statusType = SlatifyController.resolveStatusType(state)
         val contentText = if (state.isCapMode) {
-            getString(R.string.notification_text_cap_mode, state.capLimit)
+            when (statusType) {
+                SlatifyController.SlatifyStatus.BYPASS_ACTIVE,
+                SlatifyController.SlatifyStatus.FULL -> getString(
+                    R.string.notification_text_cap_bypass,
+                    state.capLimit,
+                )
+                SlatifyController.SlatifyStatus.CHARGING -> getString(
+                    R.string.notification_text_cap_charging,
+                    state.capLimit,
+                    state.batteryPercent,
+                )
+                SlatifyController.SlatifyStatus.NOT_CHARGING -> getString(
+                    R.string.notification_text_cap_mode,
+                    state.capLimit,
+                )
+            }
         } else {
-            when (SlatifyController.resolveStatusType(state)) {
+            when (statusType) {
                 SlatifyController.SlatifyStatus.FULL -> getString(
                     R.string.notification_text_full,
                     state.batteryPercent,
                     state.minLimit,
                     state.maxLimit,
                 )
-                SlatifyController.SlatifyStatus.CHARGING -> getString(
+                SlatifyController.SlatifyStatus.CHARGING,
+                SlatifyController.SlatifyStatus.BYPASS_ACTIVE -> getString(
                     R.string.notification_text_charging,
                     state.maxLimit,
                     state.batteryPercent,

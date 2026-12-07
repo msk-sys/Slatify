@@ -54,6 +54,7 @@ object SlatifyController {
     const val SLIDER_LOW = 20
     const val SLIDER_HIGH = 99
     const val MIN_LIMIT_GAP = 20
+    const val CAP_SETTLE_HYSTERESIS = 3
 
     private val mutex = Mutex()
     private val _state = MutableStateFlow(SlatifyState())
@@ -459,12 +460,25 @@ object SlatifyController {
 
     enum class SlatifyStatus {
         FULL,
+        BYPASS_ACTIVE,
         CHARGING,
         NOT_CHARGING,
     }
 
     fun resolveStatusType(state: SlatifyState): SlatifyStatus {
         if (state.batteryPercent >= 100) return SlatifyStatus.FULL
+        if (state.isActive && state.isCapMode && state.isPlugged) {
+            if (state.batteryPercent >= state.capLimit) {
+                return SlatifyStatus.BYPASS_ACTIVE
+            }
+            val settleFloor = (state.capLimit - CAP_SETTLE_HYSTERESIS).coerceAtLeast(SLIDER_LOW)
+            val isKernelPausedNearCap = state.batteryPercent >= settleFloor &&
+                state.batteryStatus != BatteryManager.BATTERY_STATUS_CHARGING &&
+                state.batteryStatus != BatteryManager.BATTERY_STATUS_UNKNOWN
+            if (isKernelPausedNearCap) {
+                return SlatifyStatus.BYPASS_ACTIVE
+            }
+        }
         if (state.batteryStatus == BatteryManager.BATTERY_STATUS_CHARGING) {
             return SlatifyStatus.CHARGING
         }
@@ -483,6 +497,7 @@ object SlatifyController {
     fun resolveStatusText(context: Context, state: SlatifyState): String {
         return when (resolveStatusType(state)) {
             SlatifyStatus.FULL -> context.getString(R.string.status_full)
+            SlatifyStatus.BYPASS_ACTIVE -> context.getString(R.string.status_bypass_active)
             SlatifyStatus.CHARGING -> context.getString(R.string.status_charging)
             SlatifyStatus.NOT_CHARGING -> context.getString(R.string.status_not_charging)
         }

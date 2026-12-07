@@ -12,6 +12,7 @@
     <string name="status_charging">Charging</string>
     <string name="status_not_charging">Not charging</string>
     <string name="status_full">Full</string>
+    <string name="status_bypass_active">Bypass Active</string>
     <string name="limits_sheet_title">Charge Mode &amp; Limits</string>
     <string name="limits_sheet_subtitle">Choose kernel charging behavior while Slatify is active.</string>
     <string name="slate_mode_label">Slate Mode</string>
@@ -30,5 +31,7 @@
     <string name="notification_text_charging">Charging to %1$d%% • %2$d%%</string>
     <string name="notification_text_full">Full • %1$d%% (cycle %2$d%%–%3$d%%)</string>
     <string name="notification_text_cap_mode">Cap Mode Active — Target %1$d%%</string>
+    <string name="notification_text_cap_bypass">Cap Mode • Bypass Active (Target %1$d%%)</string>
+    <string name="notification_text_cap_charging">Cap Mode • Charging to %1$d%% (%2$d%%)</string>
     <string name="widget_description">1x1 toggle button for Slatify</string>
 </resources>

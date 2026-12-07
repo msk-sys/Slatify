@@ -43,6 +43,7 @@ import androidx.compose.material.icons.rounded.Battery4Bar
 import androidx.compose.material.icons.rounded.Battery6Bar
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.BatteryFull
+import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.ButtonDefaults
@@ -114,6 +115,7 @@ fun SlatifyScreen(
         state.isActive,
         state.isSlatePaused,
         state.isCapMode,
+        state.capLimit,
         state.batteryStatus,
         state.batteryPercent,
     ) {
@@ -374,23 +376,23 @@ private fun BatteryStatusRow(
         state.isActive,
         state.isSlatePaused,
         state.isCapMode,
+        state.capLimit,
         state.batteryStatus,
         state.batteryPercent,
     ) {
         SlatifyController.resolveStatusType(state)
     }
 
-    val isChargingVisually = statusType == SlatifyController.SlatifyStatus.CHARGING
-
-    val batteryIcon = remember(state.batteryPercent, isChargingVisually) {
+    val batteryIcon = remember(state.batteryPercent, statusType) {
         adaptiveBatteryIcon(
             percent = state.batteryPercent,
-            isCharging = isChargingVisually,
+            statusType = statusType,
         )
     }
 
     val accentTint = when {
         statusType == SlatifyController.SlatifyStatus.FULL -> SlatifyGreen
+        statusType == SlatifyController.SlatifyStatus.BYPASS_ACTIVE -> SlatifyGreen
         statusType == SlatifyController.SlatifyStatus.CHARGING -> SlatifyGreen
         state.isActive && (state.isSlatePaused || state.isCapMode) -> SlatifyGreen
         else -> MaterialTheme.colorScheme.onSurfaceVariant
@@ -459,8 +461,16 @@ private fun BatteryStatusRow(
     }
 }
 
-private fun adaptiveBatteryIcon(percent: Int, isCharging: Boolean): ImageVector {
-    if (isCharging) return Icons.Rounded.BatteryChargingFull
+private fun adaptiveBatteryIcon(
+    percent: Int,
+    statusType: SlatifyController.SlatifyStatus,
+): ImageVector {
+    if (statusType == SlatifyController.SlatifyStatus.BYPASS_ACTIVE) {
+        return Icons.Rounded.BatterySaver
+    }
+    if (statusType == SlatifyController.SlatifyStatus.CHARGING) {
+        return Icons.Rounded.BatteryChargingFull
+    }
     return when {
         percent >= 92 -> Icons.Rounded.BatteryFull
         percent >= 65 -> Icons.Rounded.Battery6Bar
