@@ -19,10 +19,10 @@
     <string name="slate_mode_subtitle">Cycles charging between Min and Max thresholds (min 20% gap).</string>
     <string name="cap_mode_label">Cap Mode</string>
     <string name="cap_mode_subtitle">Charges normally up to the set limit, then emulates Samsung bypass power delivery.</string>
-    <string name="cap_limit_label">Target Limit</string>
+    <string name="cap_limit_label">Limit</string>
     <string name="cap_mode_unsupported_note">Not supported on this kernel: /sys/class/power_supply/battery/batt_full_capacity was not found or is not writable.</string>
     <string name="cap_mode_root_required_note">Grant root access to check kernel support for batt_full_capacity.</string>
-    <string name="cap_mode_badge">Cap Mode · Target %1$d%%</string>
+    <string name="cap_mode_badge">Cap Mode · Limit %1$d%%</string>
     <string name="done_button">Done</string>
     <string name="notification_channel_name">Slatify Monitor</string>
     <string name="notification_channel_desc">Monitors battery capacity and charging state while Slatify is active.</string>
@@ -30,8 +30,8 @@
     <string name="notification_text_paused">Not charging • %1$d%% (cycle %2$d%%–%3$d%%)</string>
     <string name="notification_text_charging">Charging to %1$d%% • %2$d%%</string>
     <string name="notification_text_full">Full • %1$d%% (cycle %2$d%%–%3$d%%)</string>
-    <string name="notification_text_cap_mode">Cap Mode Active — Target %1$d%%</string>
-    <string name="notification_text_cap_bypass">Cap Mode • Bypass Active (Target %1$d%%)</string>
+    <string name="notification_text_cap_mode">Cap Mode Active — Limit %1$d%%</string>
+    <string name="notification_text_cap_bypass">Cap Mode • Bypass Active (Limit %1$d%%)</string>
     <string name="notification_text_cap_charging">Cap Mode • Charging to %1$d%% (%2$d%%)</string>
     <string name="widget_description">1x1 toggle button for Slatify</string>
 </resources>
