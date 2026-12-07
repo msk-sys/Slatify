@@ -59,7 +59,7 @@ Turning Slatify **OFF** immediately writes `0` to `batt_slate_mode`, resets `bat
 2. **Grant Root Access:** Allow superuser access for **Slatify** in your root manager (KernelSU, Magisk, APatch, etc.).
 3. **Set Battery Usage to Unrestricted:** Disable Android battery optimization for **Slatify** so background monitoring is not throttled.
 
-**Optional — Configure Mode & Limits:** You can tap the settings icon in the top-right corner anytime to adjust your charging thresholds or switch between Slate Mode and Cap Mode.
+**Configure Mode & Limits:** You can tap the settings icon in the top-right corner anytime to adjust your charging thresholds or switch between Slate Mode and Cap Mode.
 
 **Optional — Quick Controls:** Pull down the notification shade and edit Quick Settings tiles to add **Slatify**, or long-press your home screen → **Widgets** → drag the `1x1` **Slatify** widget onto your launcher.
 
