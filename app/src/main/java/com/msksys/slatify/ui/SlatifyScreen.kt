@@ -31,8 +31,10 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.rounded.Battery0Bar
@@ -51,10 +53,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -67,8 +72,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -91,8 +98,12 @@ fun SlatifyScreen(
     state: SlatifyState,
     onTogglePower: () -> Unit,
     onRetryRoot: () -> Unit,
-    onMinLimitChange: (Int) -> Unit,
-    onMaxLimitChange: (Int) -> Unit,
+    onOpenSettings: () -> Unit,
+    onSlateRangeChange: (Int, Int) -> Unit,
+    onSlateRangeCommit: () -> Unit,
+    onCapModeToggle: (Boolean) -> Unit,
+    onCapLimitChange: (Int) -> Unit,
+    onCapLimitCommit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -102,6 +113,7 @@ fun SlatifyScreen(
         state.isPlugged,
         state.isActive,
         state.isSlatePaused,
+        state.isCapMode,
         state.batteryStatus,
         state.batteryPercent,
     ) {
@@ -141,7 +153,10 @@ fun SlatifyScreen(
                     )
 
                     IconButton(
-                        onClick = { showLimitsSheet = true },
+                        onClick = {
+                            onOpenSettings()
+                            showLimitsSheet = true
+                        },
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
                             .testTag("settings_button"),
@@ -201,10 +216,12 @@ fun SlatifyScreen(
             contentColor = MaterialTheme.colorScheme.onSurface,
         ) {
             ThresholdLimitsSheetContent(
-                minLimit = state.minLimit,
-                maxLimit = state.maxLimit,
-                onMinLimitChange = onMinLimitChange,
-                onMaxLimitChange = onMaxLimitChange,
+                state = state,
+                onSlateRangeChange = onSlateRangeChange,
+                onSlateRangeCommit = onSlateRangeCommit,
+                onCapModeToggle = onCapModeToggle,
+                onCapLimitChange = onCapLimitChange,
+                onCapLimitCommit = onCapLimitCommit,
                 onDismiss = { showLimitsSheet = false },
             )
         }
@@ -356,6 +373,7 @@ private fun BatteryStatusRow(
         state.isPlugged,
         state.isActive,
         state.isSlatePaused,
+        state.isCapMode,
         state.batteryStatus,
         state.batteryPercent,
     ) {
@@ -374,8 +392,14 @@ private fun BatteryStatusRow(
     val accentTint = when {
         statusType == SlatifyController.SlatifyStatus.FULL -> SlatifyGreen
         statusType == SlatifyController.SlatifyStatus.CHARGING -> SlatifyGreen
-        state.isActive && state.isSlatePaused -> SlatifyGreen
+        state.isActive && (state.isSlatePaused || state.isCapMode) -> SlatifyGreen
         else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+    val badgeText = if (state.isCapMode) {
+        stringResource(R.string.cap_mode_badge, state.capLimit)
+    } else {
+        "${state.minLimit}% – ${state.maxLimit}%"
     }
 
     Column(
@@ -426,7 +450,7 @@ private fun BatteryStatusRow(
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         ) {
             Text(
-                text = "${state.minLimit}% – ${state.maxLimit}%",
+                text = badgeText,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp),
@@ -448,15 +472,31 @@ private fun adaptiveBatteryIcon(percent: Int, isCharging: Boolean): ImageVector 
 
 @Composable
 private fun ThresholdLimitsSheetContent(
-    minLimit: Int,
-    maxLimit: Int,
-    onMinLimitChange: (Int) -> Unit,
-    onMaxLimitChange: (Int) -> Unit,
+    state: SlatifyState,
+    onSlateRangeChange: (Int, Int) -> Unit,
+    onSlateRangeCommit: () -> Unit,
+    onCapModeToggle: (Boolean) -> Unit,
+    onCapLimitChange: (Int) -> Unit,
+    onCapLimitCommit: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val slateEnabled = !state.isCapMode
+    val capToggleEnabled = state.isCapModeSupported == true
+    val capSliderEnabled = state.isCapMode && capToggleEnabled
+
+    val sliderColors = SliderDefaults.colors(
+        thumbColor = SlatifyGreen,
+        activeTrackColor = SlatifyGreen,
+        inactiveTrackColor = MaterialTheme.colorScheme.outline,
+        disabledThumbColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+        disabledActiveTrackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
+        disabledInactiveTrackColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.55f),
+    )
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp)
             .padding(bottom = 28.dp),
     ) {
@@ -474,87 +514,171 @@ private fun ThresholdLimitsSheetContent(
 
         Spacer(modifier = Modifier.height(18.dp))
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(18.dp))
 
-        // Minimum Limit Slider (20% - 80%)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                text = stringResource(R.string.min_limit_label),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = MaterialTheme.colorScheme.background,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-            ) {
-                Text(
-                    text = "$minLimit%",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                )
-            }
-        }
-        Spacer(modifier = Modifier.height(6.dp))
-        Slider(
-            value = minLimit.toFloat(),
-            onValueChange = { onMinLimitChange(it.roundToInt()) },
-            valueRange = SlatifyController.MIN_SLIDER_LOW.toFloat()..SlatifyController.MIN_SLIDER_HIGH.toFloat(),
-            colors = SliderDefaults.colors(
-                thumbColor = SlatifyGreen,
-                activeTrackColor = SlatifyGreen,
-                inactiveTrackColor = MaterialTheme.colorScheme.outline,
-            ),
+        // Section 1: Slate Mode 2-Thumb RangeSlider (20% - 99%)
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .testTag("min_limit_slider"),
-        )
+                .alpha(if (slateEnabled) 1f else 0.45f),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = stringResource(R.string.slate_mode_label),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.background,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                ) {
+                    Text(
+                        text = "${state.minLimit}% – ${state.maxLimit}%",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.slate_mode_subtitle),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            RangeSlider(
+                value = state.minLimit.toFloat()..state.maxLimit.toFloat(),
+                onValueChange = { range ->
+                    onSlateRangeChange(
+                        range.start.roundToInt(),
+                        range.endInclusive.roundToInt(),
+                    )
+                },
+                onValueChangeFinished = onSlateRangeCommit,
+                valueRange = SlatifyController.SLIDER_LOW.toFloat()..SlatifyController.SLIDER_HIGH.toFloat(),
+                enabled = slateEnabled,
+                colors = sliderColors,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("slate_range_slider"),
+            )
+        }
 
+        Spacer(modifier = Modifier.height(14.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Maximum Limit Slider (50% - 100%)
+        // Section 2: Cap Mode Toggle + 1-Thumb Target Slider (20% - 99%)
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .alpha(if (capToggleEnabled) 1f else 0.6f),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text(
-                text = stringResource(R.string.max_limit_label),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = MaterialTheme.colorScheme.background,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 12.dp),
             ) {
                 Text(
-                    text = "$maxLimit%",
-                    style = MaterialTheme.typography.labelMedium,
+                    text = stringResource(R.string.cap_mode_label),
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = stringResource(R.string.cap_mode_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            Switch(
+                checked = state.isCapMode,
+                onCheckedChange = onCapModeToggle,
+                enabled = capToggleEnabled,
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = Color.White,
+                    checkedTrackColor = SlatifyGreen,
+                    uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    uncheckedTrackColor = MaterialTheme.colorScheme.background,
+                    uncheckedBorderColor = MaterialTheme.colorScheme.outline,
+                    disabledCheckedThumbColor = Color.White.copy(alpha = 0.7f),
+                    disabledCheckedTrackColor = SlatifyGreen.copy(alpha = 0.4f),
+                    disabledUncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+                    disabledUncheckedTrackColor = MaterialTheme.colorScheme.background.copy(alpha = 0.6f),
+                    disabledUncheckedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
+                ),
+                modifier = Modifier.testTag("cap_mode_switch"),
+            )
         }
-        Spacer(modifier = Modifier.height(6.dp))
-        Slider(
-            value = maxLimit.toFloat(),
-            onValueChange = { onMaxLimitChange(it.roundToInt()) },
-            valueRange = SlatifyController.MAX_SLIDER_LOW.toFloat()..SlatifyController.MAX_SLIDER_HIGH.toFloat(),
-            colors = SliderDefaults.colors(
-                thumbColor = SlatifyGreen,
-                activeTrackColor = SlatifyGreen,
-                inactiveTrackColor = MaterialTheme.colorScheme.outline,
-            ),
+
+        if (state.isCapModeSupported == false) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.cap_mode_unsupported_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+                modifier = Modifier.testTag("cap_mode_unsupported_note"),
+            )
+        } else if (state.hasRoot == false && state.isCapModeSupported == null) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.cap_mode_root_required_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .testTag("max_limit_slider"),
-        )
+                .alpha(if (capSliderEnabled) 1f else 0.45f),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = stringResource(R.string.cap_limit_label),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.background,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                ) {
+                    Text(
+                        text = "${state.capLimit}%",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+            Slider(
+                value = state.capLimit.toFloat(),
+                onValueChange = { onCapLimitChange(it.roundToInt()) },
+                onValueChangeFinished = onCapLimitCommit,
+                valueRange = SlatifyController.SLIDER_LOW.toFloat()..SlatifyController.SLIDER_HIGH.toFloat(),
+                enabled = capSliderEnabled,
+                colors = sliderColors,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("cap_limit_slider"),
+            )
+        }
 
         Spacer(modifier = Modifier.height(20.dp))
 

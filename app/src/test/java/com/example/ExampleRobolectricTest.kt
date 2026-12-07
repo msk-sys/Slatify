@@ -32,9 +32,9 @@ class ExampleRobolectricTest {
         assertEquals(50, min2)
         assertEquals(70, max2)
 
-        val (min3, max3) = SlatifyController.enforceGapFromMin(rawMin = 80, currentMax = 85)
-        assertEquals(80, min3)
-        assertEquals(100, max3)
+        val (min3, max3) = SlatifyController.enforceGapFromMin(rawMin = 85, currentMax = 90)
+        assertEquals(79, min3)
+        assertEquals(99, max3)
     }
 
     @Test
@@ -54,8 +54,18 @@ class ExampleRobolectricTest {
             isSlatePaused = true,
             isPlugged = true,
             batteryPercent = 74,
+            batteryStatus = BatteryManager.BATTERY_STATUS_NOT_CHARGING,
         )
         assertEquals("Not charging", SlatifyController.resolveStatusText(context, pausedState))
+
+        val kernelResetChargingState = SlatifyState(
+            isActive = true,
+            isSlatePaused = true,
+            isPlugged = true,
+            batteryPercent = 74,
+            batteryStatus = BatteryManager.BATTERY_STATUS_CHARGING,
+        )
+        assertEquals("Charging", SlatifyController.resolveStatusText(context, kernelResetChargingState))
 
         val cyclingChargingState = SlatifyState(
             isActive = true,

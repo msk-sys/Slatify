@@ -29,8 +29,12 @@ class MainActivity : ComponentActivity() {
                     state = state,
                     onTogglePower = viewModel::toggleSlatify,
                     onRetryRoot = viewModel::checkRootAccess,
-                    onMinLimitChange = viewModel::updateMinLimit,
-                    onMaxLimitChange = viewModel::updateMaxLimit,
+                    onOpenSettings = viewModel::refreshCapSupportIfNeeded,
+                    onSlateRangeChange = viewModel::updateSlateRange,
+                    onSlateRangeCommit = viewModel::commitSlateRange,
+                    onCapModeToggle = viewModel::setCapModeEnabled,
+                    onCapLimitChange = viewModel::updateCapLimit,
+                    onCapLimitCommit = viewModel::commitCapLimit,
                 )
             }
         }

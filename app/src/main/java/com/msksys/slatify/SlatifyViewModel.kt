@@ -35,18 +35,42 @@ class SlatifyViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    fun refreshCapSupportIfNeeded() {
+        viewModelScope.launch {
+            SlatifyController.refreshCapSupportIfNeeded(getApplication())
+        }
+    }
+
     fun toggleSlatify() {
         viewModelScope.launch {
             SlatifyController.toggleFromUi(getApplication())
         }
     }
 
-    fun updateMinLimit(minLimit: Int) {
-        SlatifyController.updateMinLimit(getApplication(), minLimit)
+    fun updateSlateRange(minLimit: Int, maxLimit: Int) {
+        SlatifyController.updateSlateRange(getApplication(), minLimit, maxLimit)
     }
 
-    fun updateMaxLimit(maxLimit: Int) {
-        SlatifyController.updateMaxLimit(getApplication(), maxLimit)
+    fun commitSlateRange() {
+        viewModelScope.launch {
+            SlatifyController.commitSlateRange(getApplication())
+        }
+    }
+
+    fun setCapModeEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            SlatifyController.setCapModeEnabled(getApplication(), enabled)
+        }
+    }
+
+    fun updateCapLimit(capLimit: Int) {
+        SlatifyController.updateCapLimit(getApplication(), capLimit)
+    }
+
+    fun commitCapLimit() {
+        viewModelScope.launch {
+            SlatifyController.commitCapLimit(getApplication())
+        }
     }
 
     override fun onCleared() {

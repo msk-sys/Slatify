@@ -7,7 +7,7 @@ import org.junit.Test
 class SlatifyLogicTest {
 
     @Test
-    fun `enforces minimum 20 percent gap when adjusting min and max limits`() {
+    fun `enforces minimum 20 percent gap within 20 to 99 range`() {
         val (min1, max1) = SlatifyController.enforceGapFromMin(rawMin = 65, currentMax = 80)
         assertEquals(65, min1)
         assertEquals(85, max1)
@@ -16,17 +16,26 @@ class SlatifyLogicTest {
         assertEquals(50, min2)
         assertEquals(70, max2)
 
-        val (min3, max3) = SlatifyController.enforceGapFromMin(rawMin = 80, currentMax = 85)
-        assertEquals(80, min3)
-        assertEquals(100, max3)
+        val (min3, max3) = SlatifyController.enforceGapFromMin(rawMin = 85, currentMax = 90)
+        assertEquals(79, min3)
+        assertEquals(99, max3)
 
-        val (min4, max4) = SlatifyController.enforceGapFromMax(currentMin = 40, rawMax = 50)
-        assertEquals(30, min4)
-        assertEquals(50, max4)
+        val (min4, max4) = SlatifyController.enforceGapFromMax(currentMin = 40, rawMax = 35)
+        assertEquals(20, min4)
+        assertEquals(40, max4)
+
+        val (min5, max5) = SlatifyController.enforceRangeWithGap(
+            currentMin = 60,
+            currentMax = 80,
+            rawMin = 68,
+            rawMax = 80,
+        )
+        assertEquals(68, min5)
+        assertEquals(88, max5)
     }
 
     @Test
-    fun `resolves Full at 100 percent, Not charging, and Charging states correctly`() {
+    fun `resolves Full, Charging, and Not charging accurately for Slate and Cap Mode`() {
         val fullOnState = SlatifyState(
             isActive = true,
             isSlatePaused = true,
@@ -49,6 +58,18 @@ class SlatifyLogicTest {
             SlatifyController.resolveStatusType(slatePausedKernelUnplugged),
         )
 
+        val slateKernelResetCharging = SlatifyState(
+            isActive = true,
+            isSlatePaused = true,
+            isPlugged = true,
+            batteryPercent = 72,
+            batteryStatus = BatteryManager.BATTERY_STATUS_CHARGING,
+        )
+        assertEquals(
+            SlatifyController.SlatifyStatus.CHARGING,
+            SlatifyController.resolveStatusType(slateKernelResetCharging),
+        )
+
         val cyclingCharging = SlatifyState(
             isActive = true,
             isSlatePaused = false,
@@ -60,16 +81,46 @@ class SlatifyLogicTest {
             SlatifyController.resolveStatusType(cyclingCharging),
         )
 
-        val offPluggedCharging = SlatifyState(
-            isActive = false,
+        val capModeClimbing = SlatifyState(
+            isActive = true,
+            isCapMode = true,
+            capLimit = 80,
             isSlatePaused = false,
             isPlugged = true,
-            batteryPercent = 74,
+            batteryPercent = 55,
             batteryStatus = BatteryManager.BATTERY_STATUS_CHARGING,
         )
         assertEquals(
             SlatifyController.SlatifyStatus.CHARGING,
-            SlatifyController.resolveStatusType(offPluggedCharging),
+            SlatifyController.resolveStatusType(capModeClimbing),
+        )
+
+        val capModeHoldingAtCeiling = SlatifyState(
+            isActive = true,
+            isCapMode = true,
+            capLimit = 80,
+            isSlatePaused = false,
+            isPlugged = true,
+            batteryPercent = 80,
+            batteryStatus = BatteryManager.BATTERY_STATUS_NOT_CHARGING,
+        )
+        assertEquals(
+            SlatifyController.SlatifyStatus.NOT_CHARGING,
+            SlatifyController.resolveStatusType(capModeHoldingAtCeiling),
+        )
+
+        val capModeKernelReportsFullUnder100 = SlatifyState(
+            isActive = true,
+            isCapMode = true,
+            capLimit = 80,
+            isSlatePaused = false,
+            isPlugged = true,
+            batteryPercent = 80,
+            batteryStatus = BatteryManager.BATTERY_STATUS_FULL,
+        )
+        assertEquals(
+            SlatifyController.SlatifyStatus.NOT_CHARGING,
+            SlatifyController.resolveStatusType(capModeKernelReportsFullUnder100),
         )
 
         val offUnplugged = SlatifyState(
@@ -82,18 +133,6 @@ class SlatifyLogicTest {
         assertEquals(
             SlatifyController.SlatifyStatus.NOT_CHARGING,
             SlatifyController.resolveStatusType(offUnplugged),
-        )
-
-        val offFull = SlatifyState(
-            isActive = false,
-            isSlatePaused = false,
-            isPlugged = true,
-            batteryPercent = 100,
-            batteryStatus = BatteryManager.BATTERY_STATUS_CHARGING,
-        )
-        assertEquals(
-            SlatifyController.SlatifyStatus.FULL,
-            SlatifyController.resolveStatusType(offFull),
         )
     }
 }

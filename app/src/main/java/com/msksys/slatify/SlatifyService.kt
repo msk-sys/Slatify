@@ -29,13 +29,30 @@ class SlatifyService : Service() {
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var monitorJob: Job? = null
+    private var powerConnectedJob: Job? = null
     private var receiverRegistered = false
 
     private val batteryReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            SlatifyController.refreshBatterySnapshot(context, intent)
-            updateNotification()
-            SlatifyController.syncExternalSurfaces(context)
+            when (intent.action) {
+                Intent.ACTION_BATTERY_CHANGED -> {
+                    SlatifyController.refreshBatterySnapshot(context, intent)
+                    updateNotification()
+                    SlatifyController.syncExternalSurfaces(context)
+                }
+                Intent.ACTION_POWER_CONNECTED -> {
+                    if (SlatifyController.isActiveSync(context)) {
+                        powerConnectedJob?.cancel()
+                        powerConnectedJob = serviceScope.launch {
+                            delay(POWER_CONNECTED_REAPPLY_DELAY_MS)
+                            if (SlatifyController.isActiveSync(this@SlatifyService)) {
+                                SlatifyController.reapplyOnPowerConnected(this@SlatifyService)
+                                updateNotification()
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -44,7 +61,11 @@ class SlatifyService : Service() {
         SlatifyController.ensureInitialized(this)
         createNotificationChannel()
         if (!receiverRegistered) {
-            registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            val filter = IntentFilter().apply {
+                addAction(Intent.ACTION_BATTERY_CHANGED)
+                addAction(Intent.ACTION_POWER_CONNECTED)
+            }
+            registerReceiver(batteryReceiver, filter)
             receiverRegistered = true
         }
     }
@@ -77,34 +98,10 @@ class SlatifyService : Service() {
                     stopSelf()
                     break
                 }
-                evaluateChargeCycle()
+                SlatifyController.evaluateServiceCycle(this@SlatifyService)
+                updateNotification()
             }
         }
-    }
-
-    private suspend fun evaluateChargeCycle() {
-        SlatifyController.refreshBatterySnapshot(this)
-        val currentState = SlatifyController.state.value
-        val capacity = SlatifyController.readBatteryCapacity(this)
-        val minLimit = currentState.minLimit
-        val maxLimit = currentState.maxLimit
-
-        if (capacity <= minLimit) {
-            if (currentState.isSlatePaused) {
-                val ok = RootHelper.setSlateMode(false)
-                if (ok) {
-                    SlatifyController.updateSlatePaused(this, paused = false)
-                }
-            }
-        } else if (capacity >= maxLimit) {
-            if (!currentState.isSlatePaused) {
-                val ok = RootHelper.setSlateMode(true)
-                if (ok) {
-                    SlatifyController.updateSlatePaused(this, paused = true)
-                }
-            }
-        }
-        updateNotification()
     }
 
     private fun createNotificationChannel() {
@@ -141,24 +138,28 @@ class SlatifyService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-        val contentText = when (SlatifyController.resolveStatusType(state)) {
-            SlatifyController.SlatifyStatus.FULL -> getString(
-                R.string.notification_text_full,
-                state.batteryPercent,
-                state.minLimit,
-                state.maxLimit,
-            )
-            SlatifyController.SlatifyStatus.CHARGING -> getString(
-                R.string.notification_text_charging,
-                state.maxLimit,
-                state.batteryPercent,
-            )
-            SlatifyController.SlatifyStatus.NOT_CHARGING -> getString(
-                R.string.notification_text_paused,
-                state.batteryPercent,
-                state.minLimit,
-                state.maxLimit,
-            )
+        val contentText = if (state.isCapMode) {
+            getString(R.string.notification_text_cap_mode, state.capLimit)
+        } else {
+            when (SlatifyController.resolveStatusType(state)) {
+                SlatifyController.SlatifyStatus.FULL -> getString(
+                    R.string.notification_text_full,
+                    state.batteryPercent,
+                    state.minLimit,
+                    state.maxLimit,
+                )
+                SlatifyController.SlatifyStatus.CHARGING -> getString(
+                    R.string.notification_text_charging,
+                    state.maxLimit,
+                    state.batteryPercent,
+                )
+                SlatifyController.SlatifyStatus.NOT_CHARGING -> getString(
+                    R.string.notification_text_paused,
+                    state.batteryPercent,
+                    state.minLimit,
+                    state.maxLimit,
+                )
+            }
         }
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
@@ -174,6 +175,7 @@ class SlatifyService : Service() {
     }
 
     override fun onDestroy() {
+        powerConnectedJob?.cancel()
         monitorJob?.cancel()
         serviceScope.cancel()
         if (receiverRegistered) {
@@ -193,5 +195,6 @@ class SlatifyService : Service() {
         private const val CHANNEL_ID = "slatify_monitor_channel"
         private const val NOTIFICATION_ID = 1001
         private const val POLL_INTERVAL_MS = 15_000L
+        private const val POWER_CONNECTED_REAPPLY_DELAY_MS = 1_000L
     }
 }
