@@ -2,8 +2,9 @@
 
 A minimal, zero-bloat root utility for supported Samsung Galaxy devices to manage battery charging at the kernel level using threshold cycling (**Slate Mode**) or emulated bypass power delivery (**Cap Mode**).
 
-[<img src="https://github.com" alt="Get it on Obtainium" height="54">](https://imranr.dev)
-
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.msksys.slatify%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fmsk-sys%2FSlatify%22%2C%22author%22%3A%22msk-sys%22%2C%22name%22%3A%22Slatify%22%7D">
+  <img src="https://raw.githubusercontent.com/ImranR98/Obtainium/c570dccb097e7d5593234c369a359b730a128d5a/assets/graphics/badge_obtainium.png" alt="Get Slatify on Obtainium" height="54">
+</a>
 
 ## Screenshots
 
