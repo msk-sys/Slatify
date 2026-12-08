@@ -2,6 +2,9 @@
 
 A minimal, zero-bloat root utility for supported Samsung Galaxy devices to manage battery charging at the kernel level using threshold cycling (**Slate Mode**) or emulated bypass power delivery (**Cap Mode**).
 
+[<img src="https://github.com" alt="Get it on Obtainium" height="54">](https://imranr.dev)
+
+
 ## Screenshots
 
 <p align="center">
