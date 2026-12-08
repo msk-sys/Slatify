@@ -23,6 +23,13 @@ A minimal, zero-bloat root utility for supported Samsung Galaxy devices to manag
 - **Live Battery Telemetry:** Displays real-time battery percentage, temperature (`°C`), active mode badge, and live status (`Full`, `Charging`, `Not charging`, or `Bypass Active` in Cap Mode).
 - **Quick Settings Tile & 1x1 Home Widget:** Toggle Slatify directly from the notification shade or a translucent `1x1` launcher widget.
 
+## Common Use Cases
+
+- **Overnight & Desk Charging:** Leave your phone plugged in overnight or at your desk without keeping the battery pinned at full charge for hours—Slatify automatically pauses and cycles charging for you.
+- **Cooler Gaming & Heavy Sessions:** Use Cap Mode during long gaming or emulation sessions to run off external USB power once your limit is reached, reducing thermal buildup and trickle-charging wear.
+- **Always-Plugged Repurposed Devices:** Ideal for spare Galaxy phones running 24/7 as pocket servers, smart-home dashboards, or dedicated monitors that stay connected to power continuously.
+- **Quick 100% Top-Up Before Heading Out:** Flip Slatify off with one tap whenever you need a full charge before leaving—no unplugging or replugging the USB cable required.
+
 ## 📱 Device Compatibility
 
 Slatify targets rooted Samsung Galaxy devices equipped with Maxim power management hardware (**MAX77705 / MAX77720 PMIC**) and Samsung's `sec_battery` kernel driver—especially One UI models lacking native Game Booster bypass charging or AOSP custom ROMs (crDroid, LineageOS, Evolution X, etc.). *(Untested beyond the S10e—verify the kernel nodes below first.)*
