@@ -1,0 +1,17 @@
+Slatify is a minimal, zero-bloat root utility for supported Samsung Galaxy devices to manage battery charging at the kernel level using threshold cycling (Slate Mode) or emulated bypass power delivery (Cap Mode).
+
+Key Features:
+- Single synchronized ON/OFF toggle across the main app, Quick Settings tile, and translucent 1x1 home screen widget.
+- Slate Mode (Default): Automatically pauses and resumes charging between configurable Min and Max battery thresholds (20%-99%, minimum 20% gap).
+- Cap Mode (Emulated Bypass Power Delivery): On kernels supporting batt_full_capacity, charges normally up to your set limit (20%-99%) before cutting off battery charge current so external USB power sustains the device directly.
+- Charger Plug-In Re-Enforcement: Automatically re-applies your active mode right after USB plug-in so kernel attach routines do not override it.
+- Live Battery Telemetry: Displays battery percentage, temperature, active mode badge, and real-time status (Full, Charging, Not charging, or Bypass Active in Cap Mode).
+
+Compatibility & Requirements:
+- Requires root access (KernelSU, Magisk, APatch, etc.).
+- Built for Samsung Galaxy devices with Maxim PMIC hardware (MAX77705 / MAX77720) and sec_battery kernel driver exposing /sys/class/power_supply/battery/batt_slate_mode (and optionally batt_full_capacity for Cap Mode).
+- Confirmed working on Samsung Galaxy S10e.
+
+Important Notes:
+- Do not use Slatify alongside other root battery-control modules or apps (such as Samsung Direct Power), as background daemons can conflict and cause charging to flicker.
+- Set Slatify battery usage to Unrestricted in Android settings so background monitoring is not throttled.
