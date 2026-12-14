@@ -1,3 +1,0 @@
-- Minor UI and notification updates for Cap Mode
-- Added Bypass Active status when holding at your Cap Mode limit
-- Updated README notes and cleaned up build configuration for open-source distribution

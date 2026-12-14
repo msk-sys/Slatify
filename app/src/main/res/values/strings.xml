@@ -1,5 +1,7 @@
 <resources>
     <string name="app_name">Slatify</string>
+    <string name="app_version_format">v%1$s</string>
+    <string name="app_version_content_desc">Version %1$s</string>
     <string name="settings_content_desc">Charge threshold settings</string>
     <string name="power_toggle_on">ON</string>
     <string name="power_toggle_off">OFF</string>

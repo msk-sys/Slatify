@@ -1,5 +1,7 @@
 package com.msksys.slatify.ui
 
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -86,6 +88,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.ui.theme.SlatifyGreen
 import com.msksys.slatify.SlatifyController
@@ -108,6 +111,20 @@ fun SlatifyScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val appVersion = remember(context) {
+        runCatching {
+            val packageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                context.packageManager.getPackageInfo(
+                    context.packageName,
+                    PackageManager.PackageInfoFlags.of(0),
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                context.packageManager.getPackageInfo(context.packageName, 0)
+            }
+            packageInfo.versionName
+        }.getOrNull()?.takeIf { it.isNotBlank() }
+    }
     var showLimitsSheet by remember { mutableStateOf(false) }
 
     val statusText = remember(
@@ -154,20 +171,41 @@ fun SlatifyScreen(
                         color = MaterialTheme.colorScheme.onBackground,
                     )
 
-                    IconButton(
-                        onClick = {
-                            onOpenSettings()
-                            showLimitsSheet = true
-                        },
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .testTag("settings_button"),
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Tune,
-                            contentDescription = stringResource(R.string.settings_content_desc),
-                            tint = MaterialTheme.colorScheme.onBackground,
-                        )
+                        if (appVersion != null) {
+                            val versionLabel = stringResource(R.string.app_version_format, appVersion)
+                            val versionDesc = stringResource(R.string.app_version_content_desc, appVersion)
+                            Text(
+                                text = versionLabel,
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontSize = 12.sp,
+                                    lineHeight = 16.sp,
+                                ),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                                modifier = Modifier
+                                    .padding(end = 4.dp)
+                                    .semantics { contentDescription = versionDesc }
+                                    .testTag("app_version_label"),
+                            )
+                        }
+
+                        IconButton(
+                            onClick = {
+                                onOpenSettings()
+                                showLimitsSheet = true
+                            },
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .testTag("settings_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Tune,
+                                contentDescription = stringResource(R.string.settings_content_desc),
+                                tint = MaterialTheme.colorScheme.onBackground,
+                            )
+                        }
                     }
                 }
 
